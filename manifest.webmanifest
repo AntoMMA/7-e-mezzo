@@ -1,0 +1,9 @@
+{
+  "name": "7 e Mezzo Card Counter",
+  "short_name": "7 e Mezzo",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101713",
+  "theme_color": "#101713",
+  "icons": []
+}

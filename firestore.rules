@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /publicTables/main {
+      // Tavolo intenzionalmente pubblico: ogni partecipante anonimo può leggere e aggiornare.
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['out', 'history', 'currentScore', 'updatedAt'])
+        && request.resource.data.out is map
+        && request.resource.data.out.size() <= 40
+        && request.resource.data.history is list
+        && request.resource.data.history.size() <= 100
+        && request.resource.data.currentScore is number
+        && request.resource.data.currentScore >= 0
+        && request.resource.data.currentScore <= 7.5
+        && request.resource.data.currentScore * 2 % 1 == 0;
+      allow delete: if false;
+    }
+  }
+}

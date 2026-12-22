@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7 e Mezzo · Card Counter</title>
+<meta name="theme-color" content="#101713">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#101713;--panel:#19231d;--line:#2c3b31;--muted:#a9b8ad;--green:#9ee6ad;--red:#ff9b91;--gold:#f2d58a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#203528 0,#101713 55%);color:#f4f7f4;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:auto;padding:22px 15px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(25px,5vw,36px);margin:0;letter-spacing:-1px}.sub{color:var(--muted);margin:5px 0 18px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:13px}.pill.ok{color:var(--green);border-color:#426b4c}
+.panel{background:#19231deF;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.roomrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.roomrow input{max-width:190px}
+input,button{font:inherit}input{background:#0e1511;color:white;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+button{border:1px solid var(--line);background:#243329;color:#f5fff6;border-radius:11px;padding:10px 13px;cursor:pointer}
+button:active{transform:scale(.96)}#valueCards .card{min-height:88px;font-size:19px;box-shadow:0 4px 0 #0005}#valueCards .card strong{font-size:21px}#valueCards .card small{font-size:11px;margin-top:3px}button.primary{background:#b6edbf;color:#102016;border-color:#b6edbf;font-weight:700}
+button.danger{color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#101813;border:1px solid var(--line);border-radius:13px;padding:12px}.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:12px}
+h2{font-size:18px;margin:0 0 12px}.suits{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.suit{border:1px solid var(--line);border-radius:13px;padding:10px;background:#121b15}.suithead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.card{padding:10px 3px;background:#fffdf4;color:#17221a;border:3px solid #d8d5c9;border-radius:12px;font-weight:900;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 2px 0 #0003}.card .rank{font-size:18px;line-height:1}.card .symbol{font-size:17px;line-height:1}.card.red{color:#c62828}.card.black{color:#17221a}.card.out{background:#50302e;border-color:#a45a52;color:#ffb8af;text-decoration:line-through;opacity:.72;box-shadow:none}
+.red{color:#ffaaa0}.black{color:#eaf1ec}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.prob{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);color:var(--muted)}.prob strong{color:white;font-variant-numeric:tabular-nums}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap}.history{max-height:150px;overflow:auto;color:var(--muted);font-size:13px}
+.notice{color:var(--gold);font-size:13px;line-height:1.45}.field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.suits{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.cards{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><h1>7 e Mezzo <span style="color:var(--green)">·</span> Card Counter</h1><div class="sub">Un unico tavolo pubblico · aggiornamenti in tempo reale</div></div><div id="connection" class="pill">Inizializzazione…</div></div>
+
+ <section class="panel">
+  <div class="roomrow"><strong>Tavolo pubblico unico</strong><span id="onlineCount" class="pill">Connessione…</span></div>
+  <p class="small">Tutti i partecipanti vedono le modifiche in tempo reale. Tocca una carta per registrarla nel mazzo condiviso.</p>
+ </section>
+
+ <section class="panel">
+  <div class="stats">
+   <div class="stat"><b id="remaining">40</b><span>Carte rimanenti</span></div>
+   <div class="stat"><b id="out">0</b><span>Carte uscite</span></div>
+   <div class="stat"><b id="deckpct">100%</b><span>Mazzo residuo</span></div>
+   <div class="stat"><b id="figures">12</b><span>Figure rimanenti</span></div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>CARTE USCITE — TOCCA UNA CARTA</h2>
+  <p class="small">Premi uno dei pulsanti qui sotto ogni volta che esce quel valore. Non devi scrivere niente.</p>
+  <div id="valueCards" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+   <button class="card" data-value="A" type="button"><strong>ASso · 1</strong><small>4 disponibili</small></button>
+   <button class="card" data-value="2" type="button"><strong>2</strong><small>4 disponibili</small></button>
+   <button class="card" data-value="3" type="button"><strong>3</strong><small>4 disponibili</small></button>
+   <button class="card" data-value="4" type="button"><strong>4</strong><small>4 disponibili</small></button>
+   <button class="card" data-value="5" type="button"><strong>5</strong><small>4 disponibili</small></button>
+   <button class="card" data-value="6" type="button"><strong>6</strong><small>4 disponibili</small></button>
+   <button class="card" data-value="7" type="button"><strong>7</strong><small>4 disponibili</small></button>
+   <button class="card" data-value="MEZZO" type="button"><strong>½ · FIGURA</strong><small>12 disponibili</small></button>
+  </div>
+  <div class="actions" style="margin-top:13px"><button id="undo">Annulla ultima</button><button id="reset" class="danger">Azzera mazzo</button></div>
+ </section>
+
+ <section class="panel">
+  <h2>Probabilità di pesca</h2>
+  <div><label>Seleziona il tuo punteggio attuale</label><div id="scoreChoices" class="cards" style="grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px"></div></div>
+  <div class="grid2" style="margin-top:12px">
+   <div><div class="prob"><span>Probabilità di sballare</span><strong id="bust">—</strong></div><div class="prob"><span>Probabilità di non sballare</span><strong id="safe">—</strong></div><div class="prob"><span>Carte che ti fanno sballare</span><strong id="bustcount">—</strong></div></div>
+   <div><div class="prob"><span>Assi e 2 rimanenti</span><strong id="low">—</strong></div><div class="prob"><span>3–5 rimanenti</span><strong id="mid">—</strong></div><div class="prob"><span>6–7 rimanenti</span><strong id="high">—</strong></div><div class="prob"><span>Figure rimanenti</span><strong id="figprob">—</strong></div></div>
+  </div>
+  <p class="small">Calcolo basato sulle carte ancora presenti nel mazzo da 40. Le figure valgono ½ punto. Il risultato non considera eventuali regole speciali della variante in uso.</p>
+ </section>
+ <section class="panel"><h2>Ultime carte registrate</h2><div id="history" class="history">Nessuna carta registrata.</div></section>
+
+ <p class="notice" id="syncStatus">Connessione a Firebase in corso…</p>
+ <p class="small">7 e Mezzo Card Counter · tavolo pubblico condiviso · conteggio statistico, non garantisce vincite.</p>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBFBS6NbNuRdVTqltq1cfxU2LA-EvDlvPo",
+  authDomain: "e-mezzo.firebaseapp.com",
+  projectId: "e-mezzo",
+  storageBucket: "e-mezzo.firebasestorage.app",
+  messagingSenderId: "304607029471",
+  appId: "1:304607029471:web:d1f65f5e482510c385e16a",
+  measurementId: "G-8G9T4BVSDV"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const sharedRef = doc(db, "publicTables", "main");
+const ranks = [
+ {id:"A",label:"Asso",value:1,group:"low"},{id:"2",label:"2",value:2,group:"low"},
+ {id:"3",label:"3",value:3,group:"mid"},{id:"4",label:"4",value:4,group:"mid"},
+ {id:"5",label:"5",value:5,group:"mid"},{id:"6",label:"6",value:6,group:"high"},
+ {id:"7",label:"7",value:7,group:"high"},{id:"MEZZO",label:"Mezzo",value:.5,group:"figure"}
+];
+const allCards=[...ranks.filter(r=>r.id!=="MEZZO").flatMap(r=>Array.from({length:4},(_,i)=>({id:r.id+"_"+i,rank:r.id,label:r.label,value:r.value,group:r.group}))),...Array.from({length:12},(_,i)=>({id:"MEZZO_"+i,rank:"½",label:"Mezzo",value:.5,group:"figure"}))];
+const valueGroups=[...ranks.filter(r=>r.id!=="MEZZO").map(r=>({id:r.id,count:4})),{id:"MEZZO",count:12}];
+const $=id=>document.getElementById(id);
+let state={out:{},history:[],currentScore:5};
+let ready=false, writing=false;
+const setStatus=(msg,ok=false)=>{$("syncStatus").textContent=msg;$ ("connection").textContent=ok?"● Connesso":"● "+msg;$ ("connection").className="pill"+(ok?" ok":"");};
+function updateUI(){
+ const left=allCards.filter(c=>!state.out[c.id]),n=left.length;
+ $("remaining").textContent=n;$("out").textContent=40-n;$("deckpct").textContent=Math.round(n/40*100)+"%";
+ $("figures").textContent=left.filter(c=>c.group==="figure").length;
+ valueGroups.forEach(v=>{const count=left.filter(c=>v.id==="MEZZO"?c.group==="figure":c.rank===v.id).length;const btn=document.querySelector(`[data-value="${v.id}"]`);if(btn){btn.disabled=count===0;btn.classList.toggle("out",count===0);const small=btn.querySelector("small");if(small)small.textContent=count+" rimaste";}});
+ const score=Number(state.currentScore??5);
+ document.querySelectorAll("[data-score]").forEach(b=>b.classList.toggle("out",Number(b.dataset.score)===score));
+ const bustCards=left.filter(c=>score+c.value>7.5).length;
+ $("bust").textContent=n?(bustCards/n*100).toFixed(1)+"%":"—";$("safe").textContent=n?((n-bustCards)/n*100).toFixed(1)+"%":"—";$("bustcount").textContent=bustCards+" / "+n;
+ for(const [key,group] of [["low","low"],["mid","mid"],["high","high"],["figprob","figure"]]){const count=left.filter(c=>c.group===group).length;$(key).textContent=count+" ("+(n?(count/n*100).toFixed(1):"0.0")+"%)";}
+ const hist=(state.history||[]).slice(-12).reverse();$("history").textContent=hist.length?hist.map(h=>`${h.rankLabel} · ${h.action==="out"?"uscita":"rimessa"}`).join(" | "):"Nessuna carta registrata.";
+ $("undo").disabled=!hist.length;$("reset").disabled=!ready;
+}
+async function mutate(mutator){
+ if(!ready)return;
+ try{writing=true;await runTransaction(db,async tx=>{const snap=await tx.get(sharedRef);const current=snap.exists()?snap.data():{out:{},history:[],currentScore:5};const next={out:{...(current.out||{})},history:[...(current.history||[])],currentScore:Number(current.currentScore??5)};mutator(next);tx.set(sharedRef,{...next,updatedAt:serverTimestamp()});});}
+ catch(e){console.error(e);setStatus("Errore di sincronizzazione: "+(e.code||e.message));}
+ finally{writing=false;}
+}
+function toggleValue(valueId){mutate(s=>{const card=allCards.find(c=>!s.out[c.id]&&(valueId==="MEZZO"?c.group==="figure":c.rank===valueId));if(!card)return;s.out[card.id]=true;s.history.push({id:card.id,rankLabel:valueId==="MEZZO"?"Mezzo (½)":card.label,action:"out",at:Date.now()});s.history=s.history.slice(-100);});}
+document.querySelectorAll("[data-value]").forEach(b=>b.addEventListener("click",()=>toggleValue(b.dataset.value)));
+const scoreRoot=$("scoreChoices");for(let i=0;i<=15;i++){const val=i/2,btn=document.createElement("button");btn.className="card";btn.dataset.score=String(val);btn.textContent=String(val).replace(".",",");btn.addEventListener("click",()=>mutate(s=>{s.currentScore=val;}));scoreRoot.appendChild(btn);}
+$("undo").addEventListener("click",()=>mutate(s=>{const last=s.history.pop();if(last)delete s.out[last.id];}));
+$("reset").addEventListener("click",()=>{if(confirm("Vuoi azzerare il mazzo condiviso per tutti i partecipanti?"))mutate(s=>{s.out={};s.history=[];s.currentScore=5;});});
+async function start(){
+ try{
+  setStatus("Accesso automatico…");await signInAnonymously(auth);
+  await runTransaction(db,async tx=>{const snap=await tx.get(sharedRef);if(!snap.exists())tx.set(sharedRef,{out:{},history:[],currentScore:5,updatedAt:serverTimestamp()});});
+  onSnapshot(sharedRef,snap=>{if(snap.exists()){const d=snap.data();state={out:d.out||{},history:d.history||[],currentScore:Number(d.currentScore??5)};ready=true;updateUI();setStatus("Tavolo sincronizzato in tempo reale",true);$("onlineCount").textContent="Tavolo pubblico attivo";}},err=>{console.error(err);setStatus("Errore Firestore: "+err.message);});
+ }catch(e){console.error(e);setStatus("Configurazione Firebase da completare: "+(e.code||e.message));$("onlineCount").textContent="Connessione non riuscita";}
+}
+updateUI();start();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.warn));
+</script>
+</body>
+</html>
