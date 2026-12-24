@@ -1,3 +1,4 @@
+
 name: Deploy 7 e Mezzo
 
 on:
@@ -22,10 +23,6 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
-      - name: Verifica account autenticato
-        run: |
-          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)); console.log('Account:',c.client_email)"
-
       - name: Configura Node.js
         uses: actions/setup-node@v4
         with:
@@ -34,6 +31,17 @@ jobs:
       - name: Installa Firebase CLI
         run: npm install --global firebase-tools
 
+      - name: Verifica account autenticato
+        run: |
+          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)); console.log('Account:',c.client_email)"
+
+      - name: Verifica progetti Firebase accessibili
+        run: firebase projects:list
+
+      - name: Verifica siti Firebase Hosting
+        continue-on-error: true
+        run: firebase hosting:sites:list --project e-mezzo
+
       - name: Verifica sito e-mezzo
         continue-on-error: true
         run: firebase hosting:sites:get e-mezzo --project e-mezzo
@@ -41,6 +49,3 @@ jobs:
       - name: Verifica sito alternativo
         continue-on-error: true
         run: firebase hosting:sites:get e-mezzo-fa11e --project e-mezzo
-
-      - name: Deploy Firebase Hosting
-        run: firebase deploy --project e-mezzo --only hosting --non-interactive
