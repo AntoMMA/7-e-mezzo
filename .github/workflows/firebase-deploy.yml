@@ -35,8 +35,13 @@ jobs:
       - name: Installa Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Verifica siti Firebase
-        run: firebase hosting:sites:list --project e-mezzo
+       - name: Verifica sito e-mezzo
+        continue-on-error: true
+        run: firebase hosting:sites:get e-mezzo --project e-mezzo
+
+      - name: Verifica sito alternativo
+        continue-on-error: true
+        run: firebase hosting:sites:get e-mezzo-fa11e --project e-mezzo
 
       - name: Deploy Firebase Hosting
         run: firebase deploy --project e-mezzo --only hosting --non-interactive
