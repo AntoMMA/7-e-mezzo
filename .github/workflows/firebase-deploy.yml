@@ -26,5 +26,8 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
+      - name: Verifica siti Firebase
+        run: firebase hosting:sites:list --project e-mezzo
+
       - name: Deploy Firebase Hosting
         run: firebase deploy --project e-mezzo --only hosting --non-interactive
