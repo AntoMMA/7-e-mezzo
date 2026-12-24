@@ -1,3 +1,4 @@
+
 name: Deploy 7 e Mezzo
 
 on:
@@ -12,18 +13,26 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: google-github-actions/auth@v2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Autenticazione Google Cloud
+        uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
-      - uses: actions/setup-node@v4
+      - name: Verifica account autenticato
+        run: |
+          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)); console.log('Account:',c.client_email)"
+
+      - name: Configura Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install Firebase CLI
+      - name: Installa Firebase CLI
         run: npm install --global firebase-tools
 
       - name: Verifica siti Firebase
