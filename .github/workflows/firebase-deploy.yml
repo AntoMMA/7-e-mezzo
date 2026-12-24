@@ -32,7 +32,7 @@ jobs:
 
       - name: Verifica configurazione
         run: |
-          echo "Progetto Firebase: e-mezzo"
+          echo "Progetto Firebase: 7-e-mezzo"
           echo "Sito Firebase Hosting: 7-e-mezzo"
           test -f firebase.json
           test -f index.html
