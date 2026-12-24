@@ -1,41 +1,32 @@
 name: Deploy 7 e Mezzo
-
 on:
   push:
     branches:
       - main
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Autenticazione Google Cloud
+      - name: Autenticazione Firebase
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-
       - name: Configura Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Installa Firebase CLI
         run: npm install --global firebase-tools
-
-      - name: Verifica configurazione
+      - name: Verifica file dell'app
         run: |
-          echo "Progetto Firebase: e-mezzo"
-          echo "Sito Firebase Hosting: 7-e-mezzo"
           test -f firebase.json
           test -f index.html
-
-      - name: Deploy Firebase Hosting
+          echo "Project ID: e-mezzo"
+          echo "Hosting Site ID: 7-e-mezzo"
+      - name: Pubblica su Firebase Hosting
         run: firebase deploy --project e-mezzo --only hosting --non-interactive
