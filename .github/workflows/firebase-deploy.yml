@@ -38,4 +38,4 @@ jobs:
           test -f index.html
 
       - name: Deploy Firebase Hosting
-        run: firebase deploy --project e-mezzo --only hosting --non-interactive
+        run: firebase deploy --project 7-e-mezzo --only hosting --non-interactive
