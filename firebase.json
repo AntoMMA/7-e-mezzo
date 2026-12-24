@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "e-mezzo",
+    "site": "7-e-mezzo",
     "public": ".",
     "ignore": [
       "firebase.json",
