@@ -1,4 +1,3 @@
-
 name: Deploy 7 e Mezzo
 
 on:
@@ -35,7 +34,7 @@ jobs:
       - name: Installa Firebase CLI
         run: npm install --global firebase-tools
 
-       - name: Verifica sito e-mezzo
+      - name: Verifica sito e-mezzo
         continue-on-error: true
         run: firebase hosting:sites:get e-mezzo --project e-mezzo
 
